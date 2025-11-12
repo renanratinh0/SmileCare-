@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estoque - SmileCare</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .item-row:not(:first-child) {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e5e7eb;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex">
+
+<!-- Sidebar -->
+<aside class="w-64 bg-white shadow-md hidden md:block">
+    <div class="p-6 text-center border-b">
+        <h1 class="text-2xl font-bold text-gray-800">Smile<span class="text-blue-600">Care</span></h1>
+    </div>
+    <nav class="p-6 space-y-4">
+        <a href="../painel.html" class="flex items-center gap-2 text-gray-700 hover:text-blue-600"><i class="fa-solid fa-table-columns"></i> Painel</a>
+        <a href="../pacientes/CastradoClientes.html" class="flex items-center gap-2 text-gray-700 hover:text-blue-600"><i class="fa-solid fa-user-plus"></i> Pacientes</a>
+        <a href="../anamnese/anamnese.html" class="flex items-center gap-2 text-gray-700 hover:text-blue-600"><i class="fa-solid fa-file-medical"></i> Prontuário</a>
+        <a href="../consultas/consultas.html" class="flex items-center gap-2 text-gray-700 hover:text-blue-600"><i class="fa-solid fa-calendar-day"></i> Agenda do Dia</a>
+        <a href="../agendamento/Agendamento.html" class="flex items-center gap-2 text-gray-700 hover:text-blue-600"><i class="fa-solid fa-calendar-plus"></i> Novo Agendamento</a>
+        <a href="../modulos/admin/usuarios.html" class="flex items-center gap-2 text-gray-700 hover:text-blue-600"><i class="fa-solid fa-users"></i> Usuários</a>
+        <a href="../Finaceiro/financeiro.html" class="flex items-center gap-2 text-gray-700 hover:text-blue-600"><i class="fa-solid fa-chart-pie"></i> Dashboard Financeiro</a>
+        <a href="estoque.html" class="flex items-center gap-2 text-blue-600 font-semibold"><i class="fa-solid fa-boxes-stacked"></i> Estoque</a>
+    </nav>
+</aside>
+<!-- Conteúdo principal -->
+<main class="flex-1 p-6">
+    <!-- Header -->
+    <header class="flex justify-between items-center mb-6">
+        <h2 class="text-2xl font-bold text-gray-800">Gestão de Estoque</h2>
+        <button class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600">
+            <i class="fa-solid fa-right-from-bracket"></i> Sair
+        </button>
+    </header>
+
+    <!-- Cards de Resumo -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
+        <div class="bg-white shadow rounded-xl p-6">
+            <div class="flex items-center gap-4">
+                <div class="p-3 rounded-full bg-blue-100">
+                    <i class="fa-solid fa-box-open text-xl text-blue-600"></i>
+                </div>
+                <div>
+                    <p class="text-gray-500 text-sm">Itens Cadastrados</p>
+                    <h3 id="totalItems" class="text-2xl font-bold">0</h3>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white shadow rounded-xl p-6">
+            <div class="flex items-center gap-4">
+                <div class="p-3 rounded-full bg-green-100">
+                    <i class="fa-solid fa-dollar-sign text-xl text-green-600"></i>
+                </div>
+                <div>
+                    <p class="text-gray-500 text-sm">Valor do Estoque</p>
+                    <h3 id="totalStockValue" class="text-2xl font-bold">R$ 0,00</h3>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white shadow rounded-xl p-6">
+            <div class="flex items-center gap-4">
+                <div class="p-3 rounded-full bg-yellow-100">
+                    <i class="fa-solid fa-triangle-exclamation text-xl text-yellow-600"></i>
+                </div>
+                <div>
+                    <p class="text-gray-500 text-sm">Estoque Baixo</p>
+                    <h3 id="lowStockItems" class="text-2xl font-bold">0</h3>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white shadow rounded-xl p-6">
+            <div class="flex items-center gap-4">
+                <div class="p-3 rounded-full bg-orange-100">
+                    <i class="fa-solid fa-clock-rotate-left text-xl text-orange-600"></i>
+                </div>
+                <div>
+                    <p class="text-gray-500 text-sm">Venc. Próximo (30d)</p>
+                    <h3 id="nearingExpiryItems" class="text-2xl font-bold">0</h3>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white shadow rounded-xl p-6">
+            <div class="flex items-center gap-4">
+                <div class="p-3 rounded-full bg-red-100">
+                    <i class="fa-solid fa-calendar-times text-xl text-red-600"></i>
+                </div>
+                <div>
+                    <p class="text-gray-500 text-sm">Itens Vencidos</p>
+                    <h3 id="expiredItems" class="text-2xl font-bold">0</h3>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Formulário de Entrada de Nota Fiscal -->
+    <div class="bg-white shadow rounded-xl p-6 mt-6">
+        <h3 class="text-lg font-bold mb-4">Lançar Nota Fiscal de Entrada</h3>
+        <form id="invoiceEntryForm">
+            <!-- Dados da Nota -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4 pb-4 border-b">
+                <div>
+                    <label for="invoiceSupplier" class="block text-sm font-medium text-gray-700">Fornecedor</label>
+                    <input type="text" id="invoiceSupplier" placeholder="Nome do Fornecedor" required class="mt-1 w-full border border-gray-300 rounded-lg shadow-sm p-2">
+                </div>
+                <div>
+                    <label for="invoiceNumber" class="block text-sm font-medium text-gray-700">Número da Nota Fiscal</label>
+                    <input type="text" id="invoiceNumber" placeholder="000123" required class="mt-1 w-full border border-gray-300 rounded-lg shadow-sm p-2">
+                </div>
+                <div>
+                    <label for="invoiceDate" class="block text-sm font-medium text-gray-700">Data da Nota</label>
+                    <input type="date" id="invoiceDate" required class="mt-1 w-full border border-gray-300 rounded-lg shadow-sm p-2">
+                </div>
+            </div>
+
+            <!-- Itens da Nota -->
+            <h4 class="text-md font-semibold mb-2">Itens da Nota</h4>
+            <div id="invoiceItemsContainer">
+                <!-- Linhas de itens serão adicionadas aqui por JS -->
+            </div>
+
+            <div class="flex justify-between items-center mt-4">
+                <button type="button" id="addItemToInvoiceBtn" class="px-4 py-2 bg-gray-600 text-white text-sm rounded-lg shadow hover:bg-gray-700">
+                    <i class="fa-solid fa-plus mr-2"></i>Adicionar Item
+                </button>
+                <button type="submit" class="px-8 py-3 bg-green-600 text-white font-bold rounded-lg shadow hover:bg-green-700">
+                    Salvar Nota Fiscal
+                </button>
+            </div>
+        </form>
+    </div>
+
+
+    <!-- Tabela de Estoque -->
+    <div class="bg-white shadow rounded-xl p-6 mt-8">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-bold">Itens em Estoque</h3>
+            <div>
+                <label for="statusFilter" class="text-sm font-medium">Filtrar por Status:</label>
+                <select id="statusFilter" class="border border-gray-300 rounded-lg shadow-sm p-2 ml-2">
+                    <option value="all">Todos</option>
+                    <option value="low">Estoque Baixo</option>
+                    <option value="nearing_expiry">Vencimento Próximo</option>
+                    <option value="expired">Vencidos</option>
+                </select>
+            </div>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full border-collapse">
+                <thead>
+                <tr class="bg-gray-100 text-left">
+                    <th class="px-4 py-3 border">SKU</th>
+                    <th class="px-4 py-3 border">Item</th>
+                    <th class="px-4 py-3 border text-center">Quantidade</th>
+                    <th class="px-4 py-3 border">Preço Unit.</th>
+                    <th class="px-4 py-3 border">Vencimento</th>
+                    <th class="px-4 py-3 border">Fornecedor</th>
+                    <th class="px-4 py-3 border text-center">Status</th>
+                    <th class="px-4 py-3 border text-center">Ações</th>
+                </tr>
+                </thead>
+                <tbody id="stock-list">
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<!-- MODAIS -->
+<div id="editItemModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50"><!-- ... --></div>
+<div id="adjustModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50"><!-- ... --></div>
+<div id="deleteModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50"><!-- ... --></div>
+<datalist id="existingItemsDatalist"></datalist>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        const stockListTable = document.getElementById('stock-list');
+        const totalItemsEl = document.getElementById('totalItems');
+        const totalStockValueEl = document.getElementById('totalStockValue');
+        const lowStockItemsEl = document.getElementById('lowStockItems');
+        const nearingExpiryItemsEl = document.getElementById('nearingExpiryItems');
+        const expiredItemsEl = document.getElementById('expiredItems');
+        const statusFilter = document.getElementById('statusFilter');
+        const invoiceEntryForm = document.getElementById('invoiceEntryForm');
+        const addItemToInvoiceBtn = document.getElementById('addItemToInvoiceBtn');
+        const invoiceItemsContainer = document.getElementById('invoiceItemsContainer');
+
+        // Dados de exemplo (substitui o Firebase)
+        let allStockItems = [
+            { id: 1, sku: 'LUV-P-01', name: 'Luvas Descartáveis (Caixa)', quantity: 15, minStock: 20, vencimento: '2025-12-31', supplier: 'Dental Speed', price: 55.00, createdAt: new Date() },
+            { id: 2, sku: 'MSC-C-01', name: 'Máscara Cirúrgica (Caixa)', quantity: 50, minStock: 20, vencimento: '2026-08-15', supplier: 'Dental Cremer', price: 45.50, createdAt: new Date() },
+            { id: 3, sku: 'ANE-L-01', name: 'Anestésico Lidocaína', quantity: 30, minStock: 25, vencimento: '2025-10-01', supplier: 'Dental Speed', price: 89.90, createdAt: new Date() },
+            { id: 4, sku: 'RES-Z350-A2', name: 'Resina Composta Z350', quantity: 8, minStock: 10, vencimento: '2025-09-20', supplier: '3M Dental', price: 150.00, createdAt: new Date() },
+            { id: 5, sku: 'SUG-D-01', name: 'Sugador Descartável (Pct)', quantity: 100, minStock: 50, vencimento: '2027-01-01', supplier: 'Dental Cremer', price: 25.00, createdAt: new Date() },
+            { id: 6, sku: 'ALG-P-01', name: 'Alginato (Pote)', quantity: 5, minStock: 5, vencimento: '2025-08-30', supplier: 'Dental Speed', price: 65.00, createdAt: new Date() },
+        ];
+
+        const showNotification = (message, isError = false) => {
+            const notification = document.createElement('div');
+            notification.className = `fixed bottom-5 right-5 p-4 rounded-lg shadow-lg text-white z-50 ${isError ? 'bg-red-500' : 'bg-green-500'}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        };
+
+        const renderTable = (itemsToRender) => {
+            stockListTable.innerHTML = "";
+            if (itemsToRender.length === 0) {
+                stockListTable.innerHTML = '<tr><td colspan="8" class="text-center p-4 text-gray-500">Nenhum item encontrado.</td></tr>';
+                return;
+            }
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const proximityDate = new Date();
+            proximityDate.setDate(today.getDate() + 30);
+
+            itemsToRender.sort((a, b) => new Date(a.vencimento) - new Date(b.vencimento)).forEach(item => {
+                const expiryDate = new Date(item.vencimento + 'T00:00:00');
+                const isExpired = expiryDate < today;
+                const isNearingExpiry = !isExpired && expiryDate <= proximityDate;
+                const isLowStock = item.quantity <= item.minStock;
+
+                let statusClass = 'bg-green-100 text-green-700';
+                let statusText = 'Em Estoque';
+                let rowClass = '';
+
+                if (isLowStock) { statusClass = 'bg-yellow-100 text-yellow-700'; statusText = 'Estoque Baixo'; }
+                if (isNearingExpiry) { statusClass = 'bg-orange-100 text-orange-700'; statusText = 'Venc. Próximo'; rowClass = 'bg-orange-50'; }
+                if (isExpired) { statusClass = 'bg-red-100 text-red-700'; statusText = 'Vencido'; rowClass = 'bg-red-50'; }
+
+                const row = `
+                <tr data-id="${item.id}" class="${rowClass}">
+                    <td class="px-4 py-3 border font-mono text-sm text-gray-600">${item.sku}</td>
+                    <td class="px-4 py-3 border font-semibold">${item.name}</td>
+                    <td class="px-4 py-3 border text-center text-lg font-bold">${item.quantity}</td>
+                    <td class="px-4 py-3 border text-right font-mono text-sm">R$ ${item.price.toFixed(2).replace('.', ',')}</td>
+                    <td class="px-4 py-3 border">${expiryDate.toLocaleDateString('pt-BR')}</td>
+                    <td class="px-4 py-3 border">${item.supplier}</td>
+                    <td class="px-4 py-3 border text-center"><span class="px-2 py-1 text-xs font-bold rounded-full ${statusClass}">${statusText}</span></td>
+                    <td class="px-4 py-3 border text-center space-x-1">
+                        <button class="adjust-btn p-2 text-yellow-600 rounded-lg hover:bg-yellow-100" title="Ajustar Estoque"><i class="fa-solid fa-pencil"></i></button>
+                        <button class="edit-btn p-2 text-blue-600 rounded-lg hover:bg-blue-100" title="Editar Item"><i class="fa-solid fa-info-circle"></i></button>
+                        <button class="delete-btn p-2 text-red-600 rounded-lg hover:bg-red-100" title="Excluir Item"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>`;
+                stockListTable.innerHTML += row;
+            });
+        };
+
+        const updateUI = () => {
+            let lowStockCount = 0, expiredCount = 0, nearingExpiryCount = 0, totalValue = 0;
+            const today = new Date(); today.setHours(0, 0, 0, 0);
+            const proximityDate = new Date(); proximityDate.setDate(today.getDate() + 30);
+
+            const datalist = document.getElementById('existingItemsDatalist');
+            datalist.innerHTML = '';
+            allStockItems.forEach(item => {
+                totalValue += item.quantity * item.price;
+
+                const option = document.createElement('option');
+                option.value = item.name;
+                datalist.appendChild(option);
+
+                const expiryDate = new Date(item.vencimento + 'T00:00:00');
+                if (expiryDate < today) expiredCount++;
+                else if (expiryDate <= proximityDate) nearingExpiryCount++;
+                if (item.quantity <= item.minStock) lowStockCount++;
+            });
+
+            totalItemsEl.textContent = allStockItems.length;
+            totalStockValueEl.textContent = `R$ ${totalValue.toFixed(2).replace('.', ',')}`;
+            lowStockItemsEl.textContent = lowStockCount;
+            nearingExpiryItemsEl.textContent = nearingExpiryCount;
+            expiredItemsEl.textContent = expiredCount;
+
+            applyFilter();
+        };
+
+        const applyFilter = () => {
+            const filterValue = statusFilter.value;
+            const today = new Date(); today.setHours(0, 0, 0, 0);
+            const proximityDate = new Date(); proximityDate.setDate(today.getDate() + 30);
+
+            let filteredItems = allStockItems;
+            if (filterValue === 'low') filteredItems = allStockItems.filter(item => item.quantity <= item.minStock);
+            else if (filterValue === 'nearing_expiry') filteredItems = allStockItems.filter(item => {
+                const expiryDate = new Date(item.vencimento + 'T00:00:00');
+                return expiryDate >= today && expiryDate <= proximityDate;
+            });
+            else if (filterValue === 'expired') filteredItems = allStockItems.filter(item => new Date(item.vencimento + 'T00:00:00') < today);
+
+            renderTable(filteredItems);
+        };
+
+        statusFilter.addEventListener('change', applyFilter);
+
+        const addInvoiceItemRow = () => {
+            const row = document.createElement('div');
+            row.className = 'item-row grid grid-cols-1 md:grid-cols-7 gap-3 items-end';
+            row.innerHTML = `
+            <div class="md:col-span-2">
+                <label class="text-sm font-medium text-gray-700">Nome do Item</label>
+                <input type="text" list="existingItemsDatalist" placeholder="Luvas Descartáveis" required class="mt-1 w-full p-2 border rounded-lg item-name">
+            </div>
+            <div>
+                <label class="text-sm font-medium text-gray-700">SKU</label>
+                <input type="text" placeholder="LUV-001" required class="mt-1 w-full p-2 border rounded-lg item-sku">
+            </div>
+            <div>
+                <label class="text-sm font-medium text-gray-700">Qtd.</label>
+                <input type="number" min="1" placeholder="50" required class="mt-1 w-full p-2 border rounded-lg item-quantity">
+            </div>
+            <div>
+                <label class="text-sm font-medium text-gray-700">Preço Unit.</label>
+                <input type="number" step="0.01" min="0" placeholder="55.50" required class="mt-1 w-full p-2 border rounded-lg item-price">
+            </div>
+            <div>
+                <label class="text-sm font-medium text-gray-700">Vencimento</label>
+                <input type="date" required class="mt-1 w-full p-2 border rounded-lg item-vencimento">
+            </div>
+            <button type="button" class="removeItemBtn h-10 bg-red-500 text-white rounded-lg hover:bg-red-600"><i class="fa-solid fa-trash"></i></button>
+        `;
+            invoiceItemsContainer.appendChild(row);
+            row.querySelector('.removeItemBtn').addEventListener('click', () => row.remove());
+            row.querySelector('.item-name').addEventListener('input', (e) => {
+                const selectedItem = allStockItems.find(item => item.name === e.target.value);
+                if (selectedItem) {
+                    row.querySelector('.item-sku').value = selectedItem.sku;
+                    row.querySelector('.item-price').value = selectedItem.price.toFixed(2);
+                }
+            });
+        };
+        addItemToInvoiceBtn.addEventListener('click', addInvoiceItemRow);
+
+        invoiceEntryForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const itemRows = invoiceItemsContainer.querySelectorAll('.item-row');
+            if (itemRows.length === 0) {
+                showNotification('Adicione pelo menos um item à nota fiscal.', true);
+                return;
+            }
+
+            const supplier = invoiceEntryForm.invoiceSupplier.value;
+
+            itemRows.forEach(row => {
+                const itemName = row.querySelector('.item-name').value.trim();
+                const sku = row.querySelector('.item-sku').value.trim().toUpperCase();
+                const quantity = Number(row.querySelector('.item-quantity').value);
+                const price = parseFloat(row.querySelector('.item-price').value);
+                const vencimento = row.querySelector('.item-vencimento').value;
+
+                if (!sku) {
+                    console.warn(`Item "${itemName}" pulado por falta de SKU.`);
+                    return;
+                }
+
+                const existingItem = allStockItems.find(item => item.sku === sku);
+
+                if (existingItem) {
+                    existingItem.quantity += quantity;
+                    existingItem.vencimento = vencimento;
+                    existingItem.supplier = supplier;
+                    existingItem.name = itemName;
+                    existingItem.price = price;
+                } else {
+                    const newItem = {
+                        id: Date.now() + Math.random(),
+                        sku: sku,
+                        name: itemName,
+                        quantity: quantity,
+                        minStock: 10,
+                        price: price,
+                        vencimento: vencimento,
+                        supplier: supplier,
+                        createdAt: new Date(),
+                    };
+                    allStockItems.push(newItem);
+                }
+            });
+
+            showNotification('Nota fiscal lançada com sucesso!');
+            invoiceEntryForm.reset();
+            invoiceItemsContainer.innerHTML = '';
+            updateUI();
+        });
+
+        // Inicia a aplicação
+        updateUI();
+    });
+</script>
+
+</body>
+</html>
+

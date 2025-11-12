@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Financeiro - SmileCare</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Chart.js para os gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex">
+
+<!-- Sidebar -->
+<aside class="w-64 bg-white shadow-md hidden md:block no-print">
+    <div class="p-6 text-center border-b">
+        <h1 class="text-2xl font-bold text-gray-800">Smile<span class="text-blue-600">Care</span></h1>
+    </div>
+    <nav class="p-6 space-y-4">
+        <a href="../painel.html" class="flex items-center gap-2 text-gray-700 hover:text-blue-600"><i class="fa-solid fa-table-columns"></i> Painel</a>
+        <a href="../pacientes/CastradoClientes.html" class="flex items-center gap-2 text-gray-700 hover:text-blue-600"><i class="fa-solid fa-user-plus"></i> Pacientes</a>
+        <a href="../anamnese/anamnese.html" class="flex items-center gap-2 text-gray-700 hover:text-blue-600"><i class="fa-solid fa-file-medical"></i> Prontuário</a>
+        <a href="../consultas/consultas.html" class="flex items-center gap-2 text-gray-700 hover:text-blue-600"><i class="fa-solid fa-calendar-day"></i> Agenda do Dia</a>
+        <a href="../agendamento/Agendamento.html" class="flex items-center gap-2 text-gray-700 hover:text-blue-600"><i class="fa-solid fa-calendar-plus"></i> Novo Agendamento</a>
+        <a href="../modulos/admin/usuarios.html" class="flex items-center gap-2 text-gray-700 hover:text-blue-600"><i class="fa-solid fa-users"></i> Usuários</a>
+        <a href="financeiro.html" class="flex items-center gap-2 text-blue-600 font-semibold"><i class="fa-solid fa-chart-pie"></i> Dashboard Financeiro</a>
+        <a href="../Estoque/estoque.html" class="flex items-center gap-2 text-gray-700 hover:text-blue-600"><i class="fa-solid fa-boxes-stacked"></i> Estoque</a>
+    </nav>
+</aside>
+
+<!-- Conteúdo principal -->
+<main class="flex-1 p-6">
+    <!-- Header -->
+    <header class="flex justify-between items-center mb-6 no-print">
+        <h2 class="text-2xl font-bold text-gray-800">Dashboard Financeiro</h2>
+    </header>
+
+    <!-- Filtros -->
+    <div class="bg-white shadow rounded-xl p-6 mb-8 no-print">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+            <div>
+                <label for="monthFilter" class="block text-sm font-medium text-gray-700">Mês/Ano</label>
+                <input type="month" id="monthFilter" class="mt-1 w-full border border-gray-300 rounded-lg p-2">
+            </div>
+            <div>
+                <label for="dentistFilter" class="block text-sm font-medium text-gray-700">Dentista</label>
+                <select id="dentistFilter" class="mt-1 w-full border border-gray-300 rounded-lg p-2">
+                    <option value="all">Todos os Dentistas</option>
+                </select>
+            </div>
+            <button id="applyFilterBtn" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 h-10">Aplicar Filtros</button>
+        </div>
+    </div>
+
+    <!-- KPIs -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="bg-white shadow rounded-xl p-5"><p class="text-gray-500 text-sm">Faturamento</p><h3 id="kpiFaturamento" class="text-2xl font-bold text-green-600"></h3></div>
+        <div class="bg-white shadow rounded-xl p-5"><p class="text-gray-500 text-sm">Despesas</p><h3 id="kpiDespesas" class="text-2xl font-bold text-red-600"></h3></div>
+        <div class="bg-white shadow rounded-xl p-5"><p class="text-gray-500 text-sm">Lucro</p><h3 id="kpiLucro" class="text-2xl font-bold"></h3></div>
+        <div class="bg-white shadow rounded-xl p-5"><p class="text-gray-500 text-sm">Ticket Médio</p><h3 id="kpiTicketMedio" class="text-2xl font-bold"></h3></div>
+    </section>
+
+    <!-- Gráficos -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+        <div class="bg-white shadow rounded-xl p-6"><h4 class="font-bold mb-4">Faturamento Mensal (Ano)</h4><canvas id="monthlyRevenueChart"></canvas></div>
+        <div class="bg-white shadow rounded-xl p-6"><h4 class="font-bold mb-4">Receita vs. Despesas (Ano)</h4><canvas id="revenueVsExpensesChart"></canvas></div>
+        <div class="bg-white shadow rounded-xl p-6"><h4 class="font-bold mb-4">Receita por Procedimento</h4><canvas id="revenueByProcedureChart"></canvas></div>
+        <div class="bg-white shadow rounded-xl p-6"><h4 class="font-bold mb-4">Faturamento por Dentista</h4><canvas id="revenueByDentistChart"></canvas></div>
+    </section>
+
+    <!-- Tabela de Transações Recentes -->
+    <div class="bg-white shadow rounded-xl p-6">
+        <h3 class="text-lg font-bold mb-4">Transações do Período</h3>
+        <div class="overflow-x-auto">
+            <table class="w-full border-collapse">
+                <thead><tr class="bg-gray-100 text-left"><th class="px-4 py-3 border">Data</th><th class="px-4 py-3 border">Descrição</th><th class="px-4 py-3 border">Tipo</th><th class="px-4 py-3 border">Valor</th></tr></thead>
+                <tbody id="transactionsTable"></tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- DADOS DE EXEMPLO (OFFLINE) ---
+        const exampleDentists = [ { id: 1, name: 'Dr. Roberto Almeida' }, { id: 2, name: 'Dra. Carla Neves' } ];
+        const exampleTransactions = [
+            // Setembro (Mês com Lucro)
+            { date: '2025-09-02', description: 'Pagamento Implante - João Costa', type: 'Receita', amount: 3500.00, dentistId: 1, procedure: 'Implante' },
+            { date: '2025-09-03', description: 'Aluguel do Consultório', type: 'Despesa', amount: 2500.00 },
+            { date: '2025-09-05', description: 'Pagamento Clareamento - Maria Silva', type: 'Receita', amount: 1200.00, dentistId: 1, procedure: 'Clareamento' },
+            { date: '2025-09-08', description: 'Compra de Material (Dental Speed)', type: 'Despesa', amount: 850.00 },
+            { date: '2025-09-10', description: 'Pagamento Ortodontia - Ana Pereira', type: 'Receita', amount: 450.00, dentistId: 2, procedure: 'Ortodontia' },
+            { date: '2025-09-15', description: 'Pagamento Prótese - Carlos Souza', type: 'Receita', amount: 2200.00, dentistId: 2, procedure: 'Prótese' },
+            { date: '2025-09-18', description: 'Pagamento Limpeza - Marcos Andrade', type: 'Receita', amount: 250.00, dentistId: 1, procedure: 'Profilaxia' },
+            { date: '2025-09-22', description: 'Marketing e Publicidade', type: 'Despesa', amount: 500.00 },
+            { date: '2025-09-25', description: 'Pagamento Restauração - Sofia Lima', type: 'Receita', amount: 400.00, dentistId: 2, procedure: 'Restauração' },
+
+            // Outros meses para preencher o gráfico anual
+            { date: '2025-08-15', description: 'Salários', type: 'Despesa', amount: 7500.00 },
+            { date: '2025-08-20', description: 'Pagamento Consulta - Carlos Souza', type: 'Receita', amount: 1200.00, dentistId: 1, procedure: 'Clareamento' },
+            { date: '2025-07-05', description: 'Conta de Luz', type: 'Despesa', amount: 450.00 },
+            { date: '2025-07-18', description: 'Pagamento Ortodontia - Maria Silva', type: 'Receita', amount: 450.00, dentistId: 2, procedure: 'Ortodontia' },
+        ];
+
+        // --- ELEMENTOS DO DOM ---
+        const monthFilter = document.getElementById('monthFilter');
+        const dentistFilter = document.getElementById('dentistFilter');
+        const applyFilterBtn = document.getElementById('applyFilterBtn');
+
+        // --- GRÁFICOS (Contextos) ---
+        const monthlyRevenueCtx = document.getElementById('monthlyRevenueChart').getContext('2d');
+        const revenueVsExpensesCtx = document.getElementById('revenueVsExpensesChart').getContext('2d');
+        const revenueByProcedureCtx = document.getElementById('revenueByProcedureChart').getContext('2d');
+        const revenueByDentistCtx = document.getElementById('revenueByDentistChart').getContext('2d');
+
+        let monthlyRevenueChart, revenueVsExpensesChart, revenueByProcedureChart, revenueByDentistChart;
+
+        const formatCurrency = (value) => `R$ ${value.toFixed(2).replace('.', ',')}`;
+
+        const updateDashboard = () => {
+            const [year, month] = monthFilter.value ? monthFilter.value.split('-') : [null, null];
+            const selectedDentistId = dentistFilter.value;
+
+            // Filtra transações para o mês/ano ou para o ano inteiro
+            const monthTransactions = year && month ? exampleTransactions.filter(t => t.date.startsWith(`${year}-${month}`)) : [];
+            const yearTransactions = year ? exampleTransactions.filter(t => t.date.startsWith(year)) : exampleTransactions;
+
+            // Aplica filtro de dentista SÓ NAS RECEITAS
+            const filteredMonthRecipes = selectedDentistId === 'all'
+                ? monthTransactions.filter(t => t.type === 'Receita')
+                : monthTransactions.filter(t => t.type === 'Receita' && t.dentistId == selectedDentistId);
+
+            // 1. Atualiza KPIs
+            const faturamento = filteredMonthRecipes.reduce((sum, t) => sum + t.amount, 0);
+            const receitasCount = filteredMonthRecipes.length;
+            const ticketMedio = receitasCount > 0 ? faturamento / receitasCount : 0;
+
+            document.getElementById('kpiFaturamento').textContent = formatCurrency(faturamento);
+            document.getElementById('kpiTicketMedio').textContent = formatCurrency(ticketMedio);
+
+            if (selectedDentistId === 'all') {
+                const despesas = monthTransactions.filter(t => t.type === 'Despesa').reduce((sum, t) => sum + t.amount, 0);
+                const lucro = faturamento - despesas;
+                document.getElementById('kpiDespesas').textContent = formatCurrency(despesas);
+                document.getElementById('kpiLucro').textContent = formatCurrency(lucro);
+                document.getElementById('kpiLucro').className = `text-2xl font-bold ${lucro >= 0 ? 'text-green-600' : 'text-red-600'}`;
+            } else {
+                document.getElementById('kpiDespesas').textContent = 'N/A';
+                document.getElementById('kpiLucro').textContent = 'N/A';
+                document.getElementById('kpiLucro').className = 'text-2xl font-bold text-gray-700';
+            }
+
+            // 2. Atualiza Tabela
+            const transactionsTable = document.getElementById('transactionsTable');
+            transactionsTable.innerHTML = '';
+            const tableTransactions = selectedDentistId === 'all' ? monthTransactions : filteredMonthRecipes;
+            tableTransactions.sort((a,b) => new Date(b.date) - new Date(a.date)).forEach(t => {
+                transactionsTable.innerHTML += `<tr>
+                <td class="px-4 py-3 border">${new Date(t.date+'T00:00:00').toLocaleDateString('pt-BR')}</td>
+                <td class="px-4 py-3 border">${t.description}</td>
+                <td class="px-4 py-3 border ${t.type === 'Receita' ? 'text-green-600' : 'text-red-600'}">${t.type}</td>
+                <td class="px-4 py-3 border font-semibold">${formatCurrency(t.amount)}</td>
+            </tr>`;
+            });
+
+            // 3. Atualiza Gráficos
+            updateCharts(yearTransactions, monthTransactions);
+        };
+
+        const updateCharts = (yearTransactions, monthTransactions) => {
+            const months = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+
+            // Gráficos anuais sempre usam dados completos da clínica
+            const monthlyRevenueData = Array(12).fill(0);
+            const monthlyExpenseData = Array(12).fill(0);
+            const yearForChart = monthFilter.value ? monthFilter.value.split('-')[0] : new Date().getFullYear().toString();
+            exampleTransactions.filter(t=> t.date.startsWith(yearForChart)).forEach(t => {
+                const monthIndex = new Date(t.date + 'T00:00:00').getMonth();
+                if (t.type === 'Receita') monthlyRevenueData[monthIndex] += t.amount;
+                else monthlyExpenseData[monthIndex] += t.amount;
+            });
+
+            // Gráficos do período usam dados filtrados (mês e dentista, se aplicável)
+            const receitaDoPeriodo = dentistFilter.value === 'all'
+                ? monthTransactions.filter(t => t.type === 'Receita')
+                : monthTransactions.filter(t => t.type === 'Receita' && t.dentistId == dentistFilter.value);
+
+            const procedureData = receitaDoPeriodo.reduce((acc, t) => {
+                acc[t.procedure] = (acc[t.procedure] || 0) + t.amount;
+                return acc;
+            }, {});
+
+            const dentistData = monthTransactions.filter(t => t.type === 'Receita').reduce((acc, t) => {
+                const dentistName = exampleDentists.find(d => d.id === t.dentistId)?.name || 'N/A';
+                acc[dentistName] = (acc[dentistName] || 0) + t.amount;
+                return acc;
+            }, {});
+
+            // --- Renderização dos Gráficos ---
+            if(monthlyRevenueChart) monthlyRevenueChart.destroy();
+            monthlyRevenueChart = new Chart(monthlyRevenueCtx, { type: 'bar', data: { labels: months, datasets: [{ label: 'Faturamento', data: monthlyRevenueData, backgroundColor: 'rgba(59, 130, 246, 0.7)' }] } });
+
+            if(revenueVsExpensesChart) revenueVsExpensesChart.destroy();
+            revenueVsExpensesChart = new Chart(revenueVsExpensesCtx, { type: 'line', data: { labels: months, datasets: [
+                        { label: 'Receita', data: monthlyRevenueData, borderColor: 'rgba(22, 163, 74, 1)', tension: 0.1 },
+                        { label: 'Despesa', data: monthlyExpenseData, borderColor: 'rgba(220, 38, 38, 1)', tension: 0.1 }
+                    ]}});
+
+            if(revenueByProcedureChart) revenueByProcedureChart.destroy();
+            revenueByProcedureChart = new Chart(revenueByProcedureCtx, { type: 'doughnut', data: { labels: Object.keys(procedureData), datasets: [{ data: Object.values(procedureData), backgroundColor: ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#f97316'] }] } });
+
+            if(revenueByDentistChart) revenueByDentistChart.destroy();
+            revenueByDentistChart = new Chart(revenueByDentistCtx, { type: 'bar', data: { labels: Object.keys(dentistData), datasets: [{ label: 'Faturamento', data: Object.values(dentistData), backgroundColor: ['rgba(59, 130, 246, 0.7)', 'rgba(22, 163, 74, 0.7)'] }] }, options: { indexAxis: 'y' } });
+        };
+
+        // --- INICIALIZAÇÃO ---
+        const today = new Date('2025-09-17T12:00:00Z');
+        monthFilter.value = today.toISOString().slice(0, 7);
+
+        exampleDentists.forEach(d => {
+            dentistFilter.innerHTML += `<option value="${d.id}">${d.name}</option>`;
+        });
+
+        updateDashboard();
+        applyFilterBtn.addEventListener('click', updateDashboard);
+    });
+</script>
+
+</body>
+</html>
+

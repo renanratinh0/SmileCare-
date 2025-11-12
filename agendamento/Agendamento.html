@@ -1,125 +1,320 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Agendamento de Consultas - SmileCare</title>
 
-    <link rel="icon"
-          href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🦷</text></svg>">
-
-    <script src="https://cdn.tailwindcss.com"></script>
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap"
-            rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
         body {
             font-family: 'Inter', sans-serif;
         }
     </style>
 </head>
+<body class="bg-gray-100 min-h-screen flex">
 
-<body class="antialiased bg-gray-50 flex items-center justify-center min-h-screen">
+<!-- Sidebar -->
+<aside class="w-64 bg-white shadow-md hidden md:block">
+    <div class="p-6 text-center border-b">
+        <h1 class="text-2xl font-bold text-gray-800">Smile<span class="text-blue-600">Care</span></h1>
+    </div>
+    <nav class="p-6 space-y-4">
+        <a href="../painel.html" class="flex items-center gap-2 text-gray-700 hover:text-blue-600"><i class="fa-solid fa-table-columns"></i> Painel</a>
+        <a href="../pacientes/CastradoClientes.html" class="flex items-center gap-2 text-gray-700 hover:text-blue-600"><i class="fa-solid fa-user-plus"></i> Pacientes</a>
+        <a href="../anamnese/anamnese.html" class="flex items-center gap-2 text-gray-700 hover:text-blue-600"><i class="fa-solid fa-file-medical"></i> Prontuário</a>
+        <a href="../consultas/consultas.html" class="flex items-center gap-2 text-gray-700 hover:text-blue-600"><i class="fa-solid fa-calendar-day"></i> Agenda do Dia</a>
+        <a href="Agendamento.html" class="flex items-center gap-2 text-blue-600 font-semibold"><i class="fa-solid fa-calendar-plus"></i> Novo Agendamento</a>
+        <a href="../modulos/admin/usuarios.html" class="flex items-center gap-2 text-gray-700 hover:text-blue-600"><i class="fa-solid fa-users"></i> Usuários</a>
+        <a href="../Finaceiro/financeiro.html" class="flex items-center gap-2 text-gray-700 hover:text-blue-600"><i class="fa-solid fa-chart-pie"></i> Dashboard Financeiro</a>
+        <a href="../Estoque/estoque.html" class="flex items-center gap-2 text-gray-700 hover:text-blue-600"><i class="fa-solid fa-boxes-stacked"></i> Estoque</a>
+    </nav>
+</aside>
+<!-- Conteúdo principal -->
+<main class="flex-1 p-6">
+    <!-- Header -->
+    <header class="flex justify-between items-center mb-6">
+        <h2 class="text-2xl font-bold text-gray-800">Gestão de Agendamentos</h2>
+        <button class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600">
+            <i class="fa-solid fa-right-from-bracket"></i> Sair
+        </button>
+    </header>
 
-<div class="w-full max-w-3xl bg-white shadow-lg rounded-2xl border border-gray-100 p-8">
-    <div class="text-center mb-8">
-        <a href="../index.html" class="text-3xl font-black tracking-tighter text-gray-900">
-            Smile<span class="text-blue-600">Care</span>
-        </a>
-        <p class="text-gray-500 mt-2">Agende a consulta de forma rápida e prática</p>
+    <!-- Formulário de Agendamento -->
+    <div class="bg-white shadow rounded-xl p-6 mt-6">
+        <h3 class="text-lg font-bold mb-4">Novo Agendamento</h3>
+        <form id="createAppointmentForm" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div>
+                <!-- MUDANÇA: Campo Paciente revertido para INPUT de texto simples -->
+                <label for="paciente" class="block text-sm font-medium text-gray-700">Paciente</label>
+                <input type="text" id="paciente" name="paciente" placeholder="Nome do Paciente" required class="mt-1 w-full border border-gray-300 rounded-lg shadow-sm p-2">
+            </div>
+            <div>
+                <label for="dentista" class="block text-sm font-medium text-gray-700">Dentista</label>
+                <select id="dentista" name="dentista" required class="mt-1 w-full border border-gray-300 rounded-lg shadow-sm p-2">
+                    <option value="1">Dr. Roberto Almeida</option>
+                    <option value="2">Dra. Carla Neves</option>
+                </select>
+            </div>
+            <div>
+                <label for="data" class="block text-sm font-medium text-gray-700">Data da Consulta</label>
+                <input type="date" id="data" name="data" required class="mt-1 w-full border border-gray-300 rounded-lg shadow-sm p-2">
+            </div>
+            <div>
+                <label for="horario" class="block text-sm font-medium text-gray-700">Horário</label>
+                <input type="time" id="horario" name="horario" required class="mt-1 w-full border border-gray-300 rounded-lg shadow-sm p-2">
+            </div>
+            <div class="lg:col-span-2">
+                <label for="tratamento" class="block text-sm font-medium text-gray-700">Tratamento</label>
+                <input type="text" id="tratamento" name="tratamento" placeholder="Ex: Limpeza, Clareamento" required class="mt-1 w-full border border-gray-300 rounded-lg shadow-sm p-2">
+            </div>
+            <div class="md:col-span-2 lg:col-span-3">
+                <label for="observacoes" class="block text-sm font-medium text-gray-700">Observações</label>
+                <textarea id="observacoes" name="observacoes" rows="2" class="mt-1 w-full border border-gray-300 rounded-lg shadow-sm p-2"></textarea>
+            </div>
+            <div class="md:col-span-2 lg:col-span-3 flex justify-end">
+                <button type="submit" class="px-6 py-3 bg-blue-600 text-white rounded-lg shadow hover:bg-blue-700">
+                    Salvar Agendamento
+                </button>
+            </div>
+        </form>
     </div>
 
-    <form action="#" method="POST" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-        <div class="md:col-span-2">
-            <label for="CPF" class="block text-sm font-medium text-gray-700">CPF do Paciente</label>
-            <input type="text" id="CPF" name="CPF" required
-                   class="mt-1 w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+    <!-- Tabela de Agendamentos -->
+    <div class="bg-white shadow rounded-xl p-6 mt-8">
+        <h3 class="text-lg font-bold mb-4">Consultas Agendadas</h3>
+        <div class="overflow-x-auto">
+            <table class="w-full border-collapse">
+                <thead>
+                <tr class="bg-gray-100 text-left">
+                    <th class="px-4 py-3 border">Paciente</th>
+                    <th class="px-4 py-3 border">Data</th>
+                    <th class="px-4 py-3 border">Horário</th>
+                    <th class="px-4 py-3 border">Dentista</th>
+                    <th class="px-4 py-3 border">Status</th>
+                    <th class="px-4 py-3 border text-center">Ações</th>
+                </tr>
+                </thead>
+                <tbody id="appointment-list">
+                <!-- Linhas da tabela serão inseridas pelo JavaScript -->
+                </tbody>
+            </table>
         </div>
+    </div>
+</main>
 
-        <div>
-            <label for="telefone" class="block text-sm font-medium text-gray-700">Telefone</label>
-            <input type="tel" id="telefone" name="telefone" placeholder="(00) 00000-0000" required
-                   class="mt-1 w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
-        </div>
-
-        <div>
-            <label for="email" class="block text-sm font-medium text-gray-700">E-mail</label>
-            <input type="email" id="email" name="email"
-                   class="mt-1 w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
-        </div>
-
-        <div>
-            <label for="data" class="block text-sm font-medium text-gray-700">Data</label>
-            <input type="date" id="data" name="data" required
-                   class="mt-1 w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
-        </div>
-
-        <div>
-            <label for="hora" class="block text-sm font-medium text-gray-700">Hora</label>
-            <input type="time" id="hora" name="hora" required
-                   class="mt-1 w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
-        </div>
-
-        <div class="md:col-span-2">
-            <label for="tratamento" class="block text-sm font-medium text-gray-700">Tratamento</label>
-            <select id="tratamento" name="tratamento" required
-                    class="mt-1 w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                <option value="">Selecione</option>
-                <option>Implantes Dentários</option>
-                <option>Clareamento Dental</option>
-                <option>Ortodontia</option>
-                <option>Limpeza e Prevenção</option>
-                <option>Extrações</option>
-                <option>Aparelho</option>
-                <option>Outros</option>
-            </select>
-        </div>
-
-        <div>
-            <label for="valor" class="block text-sm font-medium text-gray-700">Valor</label>
-            <input type="number" id="valor" name="valor" step="0.01" placeholder="R$ 0,00" required
-                   class="mt-1 w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
-        </div>
-
-        <div>
-            <label for="tipo_recebimento" class="block text-sm font-medium text-gray-700">Tipo de Recebimento</label>
-            <select id="tipo_recebimento" name="tipo_recebimento" required
-                    class="mt-1 w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                <option value="">Selecione a forma de pagamento</option>
-                <option value="pix">Pix</option>
-                <option value="credito">Cartão de Crédito</option>
-                <option value="debito">Cartão de Débito</option>
-                <option value="dinheiro">Dinheiro</option>
-            </select>
-        </div>
-
-        <div class="md:col-span-2">
-            <label for="observacoes" class="block text-sm font-medium text-gray-700">Observações</label>
-            <textarea id="observacoes" name="observacoes" rows="4"
-                      class="mt-1 w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
-        </div>
-
-        <div class="md:col-span-2 flex justify-end gap-4">
-            <a href="../index.html"
-               class="px-6 py-3 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors">
-                Cancelar
-            </a>
-            <button type="submit"
-                    class="px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors">
-                Confirmar Agendamento
-            </button>
-        </div>
-    </form>
+<!-- MODAL DE EDIÇÃO -->
+<div id="editAppointmentModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-xl shadow-lg p-8 w-full max-w-2xl">
+        <h3 class="text-lg font-bold mb-6">Editar Agendamento</h3>
+        <form id="editAppointmentForm" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <input type="hidden" id="editAppointmentId">
+            <div>
+                <label for="editPaciente" class="block text-sm font-medium">Paciente</label>
+                <input type="text" id="editPaciente" readonly class="mt-1 w-full p-2 border rounded-lg bg-gray-100">
+            </div>
+            <div>
+                <label for="editData" class="block text-sm font-medium">Data</label>
+                <input type="date" id="editData" required class="mt-1 w-full p-2 border rounded-lg">
+            </div>
+            <div>
+                <label for="editHorario" class="block text-sm font-medium">Horário</label>
+                <input type="time" id="editHorario" required class="mt-1 w-full p-2 border rounded-lg">
+            </div>
+            <div>
+                <label for="editStatus" class="block text-sm font-medium">Status</label>
+                <select id="editStatus" class="mt-1 w-full p-2 border rounded-lg">
+                    <option value="Agendado">Agendado</option>
+                    <option value="Confirmado">Confirmado</option>
+                    <option value="Cancelado">Cancelado</option>
+                    <option value="Concluído">Concluído</option>
+                </select>
+            </div>
+            <div class="md:col-span-2 flex justify-end gap-4 mt-4">
+                <button type="button" id="cancelEdit" class="px-6 py-2 border rounded-lg">Cancelar</button>
+                <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-lg">Salvar</button>
+            </div>
+        </form>
+    </div>
 </div>
 
+<!-- MODAL DE CONFIRMAÇÃO DE EXCLUSÃO -->
+<div id="deleteAppointmentModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-xl shadow-lg p-8 w-full max-w-md text-center">
+        <i class="fa-solid fa-triangle-exclamation text-5xl text-red-500 mb-4"></i>
+        <h3 class="text-lg font-bold">Confirmar Exclusão</h3>
+        <p class="text-gray-600 my-4">Tem certeza que deseja excluir o agendamento do paciente <strong id="deleteAppointmentName"></strong>?</p>
+        <form id="deleteAppointmentForm">
+            <input type="hidden" id="deleteAppointmentId">
+            <div class="flex justify-center gap-4">
+                <button type="button" id="cancelDelete" class="px-6 py-2 border rounded-lg">Cancelar</button>
+                <button type="submit" class="px-6 py-2 bg-red-600 text-white rounded-lg">Sim, Excluir</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- SCRIPT REMOVIDO: importações do Firebase removidas -->
+<script>
+    let localAppointments = [];
+
+    const showNotification = (message, isError = false) => {
+        const notification = document.createElement('div');
+        notification.className = `fixed bottom-5 right-5 p-4 rounded-lg shadow-lg text-white z-50 ${isError ? 'bg-red-500' : 'bg-green-500'}`;
+        notification.textContent = message;
+        document.body.appendChild(notification);
+        setTimeout(() => notification.remove(), 3000);
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const createForm = document.getElementById('createAppointmentForm');
+        const appointmentListTable = document.getElementById('appointment-list');
+        const editModal = document.getElementById('editAppointmentModal');
+        const editForm = document.getElementById('editAppointmentForm');
+        const deleteModal = document.getElementById('deleteAppointmentModal');
+        const deleteForm = document.getElementById('deleteAppointmentForm');
+
+        createForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const dentistaSelect = createForm.dentista;
+
+            const newId = `id_${Date.now()}`;
+
+            const newAppointment = {
+                id: newId,
+                pacienteNome: createForm.paciente.value,
+                dentistaNome: dentistaSelect.options[dentistaSelect.selectedIndex].text,
+                data: createForm.data.value,
+                horario: createForm.horario.value,
+                tratamento: createForm.tratamento.value,
+                observacoes: createForm.observacoes.value,
+                status: 'Agendado',
+            };
+
+            try {
+                localAppointments.push(newAppointment);
+                showNotification('Agendamento criado com sucesso!');
+                createForm.reset();
+                renderAppointments();
+            } catch (error) {
+                console.error("Erro ao agendar:", error);
+                showNotification('Erro ao criar agendamento.', true);
+            }
+        });
+
+        const renderAppointments = () => {
+            appointmentListTable.innerHTML = "";
+            if (localAppointments.length === 0) {
+                appointmentListTable.innerHTML = '<tr><td colspan="6" class="text-center p-4 text-gray-500">Nenhum agendamento encontrado.</td></tr>';
+                return;
+            }
+
+            const statusColors = {
+                'Agendado': 'text-blue-600',
+                'Confirmado': 'text-green-600',
+                'Cancelado': 'text-red-600',
+                'Concluído': 'text-gray-500',
+            };
+
+            localAppointments.forEach(app => {
+                const [year, month, day] = app.data.split('-');
+                const formattedDate = `${day}/${month}/${year}`;
+
+                const row = `
+                    <tr data-id="${app.id}">
+                        <td class="px-4 py-3 border">${app.pacienteNome}</td>
+                        <td class="px-4 py-3 border">${formattedDate}</td>
+                        <td class="px-4 py-3 border">${app.horario}</td>
+                        <td class="px-4 py-3 border">${app.dentistaNome}</td>
+                        <td class="px-4 py-3 border font-semibold ${statusColors[app.status] || 'text-gray-700'}">${app.status}</td>
+                        <td class="px-4 py-3 border text-center space-x-2">
+                            <button class="edit-btn px-3 py-1 bg-yellow-500 text-white rounded-lg text-sm">Editar</button>
+                            <button class="delete-btn px-3 py-1 bg-red-500 text-white rounded-lg text-sm">Excluir</button>
+                        </td>
+                    </tr>
+                `;
+                appointmentListTable.innerHTML += row;
+            });
+        };
+
+        appointmentListTable.addEventListener('click', (e) => {
+            const target = e.target;
+            const row = target.closest('tr');
+            if (!row) return;
+            const docId = row.dataset.id;
+
+            const data = localAppointments.find(app => app.id === docId);
+            if (!data) return;
+
+            if (target.classList.contains('edit-btn')) {
+                editForm.editAppointmentId.value = docId;
+                editForm.editPaciente.value = data.pacienteNome;
+                editForm.editData.value = data.data;
+                editForm.editHorario.value = data.horario;
+                editForm.editStatus.value = data.status;
+                editModal.classList.remove('hidden');
+                editModal.classList.add('flex');
+            }
+
+            if (target.classList.contains('delete-btn')) {
+                document.getElementById('deleteAppointmentName').textContent = data.pacienteNome;
+                deleteForm.deleteAppointmentId.value = docId;
+                deleteModal.classList.remove('hidden');
+                deleteModal.classList.add('flex');
+            }
+        });
+
+        document.getElementById('cancelEdit').addEventListener('click', () => editModal.classList.add('hidden'));
+        document.getElementById('cancelDelete').addEventListener('click', () => deleteModal.classList.add('hidden'));
+
+        editForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const docId = editForm.editAppointmentId.value;
+
+            const appIndex = localAppointments.findIndex(app => app.id === docId);
+            if (appIndex === -1) return;
+
+            const updatedData = {
+                data: editForm.editData.value,
+                horario: editForm.editHorario.value,
+                status: editForm.editStatus.value,
+            };
+
+            try {
+                localAppointments[appIndex] = {
+                    ...localAppointments[appIndex],
+                    ...updatedData
+                };
+
+                showNotification('Agendamento atualizado com sucesso!');
+                editModal.classList.add('hidden');
+                renderAppointments();
+            } catch (error) {
+                showNotification('Erro ao atualizar agendamento.', true);
+            }
+        });
+
+        deleteForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const docId = deleteForm.deleteAppointmentId.value;
+            try {
+                localAppointments = localAppointments.filter(app => app.id !== docId);
+
+                showNotification('Agendamento excluído com sucesso!');
+                deleteModal.classList.add('hidden');
+                renderAppointments();
+            } catch (error) {
+                showNotification('Erro ao excluir agendamento.', true);
+            }
+        });
+
+        renderAppointments();
+    });
+</script>
 </body>
 </html>

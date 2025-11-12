@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anamnese e Prontuário - SmileCare</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .tab-button.active { border-bottom-color: #3b82f6; color: #3b82f6; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .history-item.active { background-color: #eff6ff; border-right-color: #3b82f6; }
+
+        @media print {
+            body * { visibility: hidden; }
+            .print-area, .print-area * { visibility: visible; }
+            .print-area { position: absolute; left: 0; top: 0; width: 100%; }
+            .no-print { display: none; }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex">
+
+<!-- Sidebar -->
+<aside class="w-64 bg-white shadow-md hidden md:block no-print">
+    <div class="p-6 text-center border-b">
+        <h1 class="text-2xl font-bold text-gray-800">Smile<span class="text-blue-600">Care</span></h1>
+    </div>
+    <nav class="p-6 space-y-4">
+        <a href="../painel.html" class="flex items-center gap-2 text-gray-700 hover:text-blue-600"><i class="fa-solid fa-table-columns"></i> Painel</a>
+        <a href="../pacientes/CastradoClientes.html" class="flex items-center gap-2 text-gray-700 hover:text-blue-600"><i class="fa-solid fa-user-plus"></i> Pacientes</a>
+        <a href="anamnese.html" class="flex items-center gap-2 text-blue-600 font-semibold"><i class="fa-solid fa-file-medical"></i> Prontuário</a>
+        <a href="../consultas/consultas.html" class="flex items-center gap-2 text-gray-700 hover:text-blue-600"><i class="fa-solid fa-calendar-day"></i> Agenda do Dia</a>
+        <a href="../agendamento/Agendamento.html" class="flex items-center gap-2 text-gray-700 hover:text-blue-600"><i class="fa-solid fa-calendar-plus"></i> Novo Agendamento</a>
+        <a href="../modulos/admin/usuarios.html" class="flex items-center gap-2 text-gray-700 hover:text-blue-600"><i class="fa-solid fa-users"></i> Usuários</a>
+        <a href="../Finaceiro/financeiro.html" class="flex items-center gap-2 text-gray-700 hover:text-blue-600"><i class="fa-solid fa-chart-pie"></i> Dashboard Financeiro</a>
+        <a href="../Estoque/estoque.html" class="flex items-center gap-2 text-gray-700 hover:text-blue-600"><i class="fa-solid fa-boxes-stacked"></i> Estoque</a>
+    </nav>
+</aside>
+<!-- Conteúdo principal -->
+<main class="flex-1 p-6">
+    <!-- Header -->
+    <header class="flex justify-between items-center mb-6 no-print">
+        <h2 class="text-2xl font-bold text-gray-800">Prontuário do Paciente</h2>
+        <button class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600">
+            <i class="fa-solid fa-right-from-bracket"></i> Sair
+        </button>
+    </header>
+
+    <!-- Seleção de Paciente -->
+    <div id="patientSelector" class="bg-white shadow rounded-xl p-6 mb-8 no-print">
+        <label for="patientSearch" class="block text-lg font-bold text-gray-800">Selecionar Paciente</label>
+        <p class="text-sm text-gray-500 mb-2">Comece digitando o nome ou CPF do paciente para carregar o prontuário.</p>
+        <div class="flex gap-4">
+            <input type="text" id="patientSearch" list="patientList" class="w-full border border-gray-300 rounded-lg p-2" placeholder="Digite o nome do paciente...">
+            <datalist id="patientList"></datalist>
+            <button id="loadPatientBtn" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Carregar</button>
+        </div>
+    </div>
+
+    <!-- Container Principal do Prontuário (inicialmente oculto) -->
+    <div id="prontuarioContainer" class="hidden">
+        <div class="flex flex-col md:flex-row gap-8">
+            <!-- Coluna de Histórico -->
+            <div class="md:w-1/3 lg:w-1/4 no-print">
+                <div class="bg-white shadow rounded-xl p-4">
+                    <h3 class="text-lg font-bold text-gray-800 mb-2">Paciente:</h3>
+                    <p id="patientNameDisplay" class="text-xl font-bold text-blue-600 mb-4"></p>
+                    <button id="newAttendanceBtn" class="w-full mb-4 px-4 py-3 bg-green-600 text-white font-bold rounded-lg shadow hover:bg-green-700">
+                        <i class="fa-solid fa-plus mr-2"></i>Novo Atendimento
+                    </button>
+                    <h4 class="text-md font-bold text-gray-700 border-t pt-4">Histórico de Atendimentos</h4>
+                    <div id="historyList" class="mt-2 space-y-1 max-h-96 overflow-y-auto">
+                        <!-- Itens do histórico serão inseridos aqui -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coluna de Conteúdo (Atendimento Novo ou Detalhes) -->
+            <div class="flex-1">
+                <!-- View de Detalhes de um Atendimento Antigo -->
+                <div id="detailsView" class="hidden">
+                    <!-- Conteúdo preenchido dinamicamente -->
+                </div>
+
+                <!-- View de Novo Atendimento -->
+                <div id="newAttendanceView" class="hidden">
+                    <div class="border-b border-gray-200 mb-6 no-print">
+                        <nav id="tab-buttons" class="flex space-x-8" aria-label="Tabs">
+                            <button class="tab-button active py-4 px-1 border-b-2 font-medium text-sm" data-tab="anamnese">Anamnese</button>
+                            <button class="tab-button py-4 px-1 border-b-2 font-medium text-sm text-gray-500 hover:text-gray-700 hover:border-gray-300" data-tab="procedimento">Procedimento e Materiais</button>
+                            <button class="tab-button py-4 px-1 border-b-2 font-medium text-sm text-gray-500 hover:text-gray-700 hover:border-gray-300" data-tab="receita">Receituário</button>
+                            <button class="tab-button py-4 px-1 border-b-2 font-medium text-sm text-gray-500 hover:text-gray-700 hover:border-gray-300" data-tab="atestado">Atestado</button>
+                        </nav>
+                    </div>
+                    <form id="newAttendanceForm">
+                        <div id="tab-contents">
+                            <!-- Anamnese -->
+                            <div id="anamnese" class="tab-content active bg-white shadow rounded-xl p-8">
+                                <h3 class="text-lg font-bold mb-6">Questionário de Anamnese</h3>
+                                <div class="space-y-6 text-sm">
+                                    <div>
+                                        <h4 class="font-bold text-base mb-4 border-b pb-2">Histórico Médico Geral</h4>
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+                                            <div><label class="font-semibold block">Está em tratamento médico atual? Qual?</label> <input type="text" name="tratamento_medico" class="w-full mt-1 border-gray-300 rounded-md shadow-sm p-2"></div>
+                                            <div><label class="font-semibold block">Usa medicamentos regularmente? Quais e dosagem?</label> <input type="text" name="medicamentos_regulares" class="w-full mt-1 border-gray-300 rounded-md shadow-sm p-2"></div>
+                                            <div class="md:col-span-2"><label class="font-semibold block">Tem alergia a medicamentos, anestésicos, alimentos ou látex? Especifique.</label> <input type="text" name="alergias" class="w-full mt-1 border-gray-300 rounded-md shadow-sm p-2"></div>
+                                            <div><label class="font-semibold block">Já teve hemorragias prolongadas?</label> <input type="text" name="hemorragia" class="w-full mt-1 border-gray-300 rounded-md shadow-sm p-2"></div>
+                                            <div><label class="font-semibold block">Doenças cardíacas, diabetes, hipertensão, renal ou hepática?</label> <input type="text" name="doencas_cronicas" class="w-full mt-1 border-gray-300 rounded-md shadow-sm p-2"></div>
+                                            <div class="md:col-span-2"><label class="font-semibold block">Histórico de câncer ou tratamento oncológico (quimio, radio)? Fase?</label> <input type="text" name="oncologico" class="w-full mt-1 border-gray-300 rounded-md shadow-sm p-2"></div>
+                                            <div><label class="font-semibold block">Realizou cirurgia de cabeça e pescoço?</label> <input type="text" name="cirurgia_cabeca_pescoco" class="w-full mt-1 border-gray-300 rounded-md shadow-sm p-2"></div>
+                                            <div><label class="font-semibold block">Possui válvula cardíaca ou usa anticoagulantes?</label> <input type="text" name="anticoagulantes" class="w-full mt-1 border-gray-300 rounded-md shadow-sm p-2"></div>
+                                            <div><label class="font-semibold block">É fumante ou consome álcool regularmente?</label> <input type="text" name="fumante_alcool" class="w-full mt-1 border-gray-300 rounded-md shadow-sm p-2"></div>
+                                            <div><label class="font-semibold block">Está grávida ou amamentando?</label> <input type="text" name="gravidez" class="w-full mt-1 border-gray-300 rounded-md shadow-sm p-2"></div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-base mb-4 border-b pb-2">Histórico Odontológico</h4>
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+                                            <div><label class="font-semibold block">Problemas gengivais, sensibilidade ou dor?</label> <input type="text" name="problemas_gengivais" class="w-full mt-1 border-gray-300 rounded-md shadow-sm p-2"></div>
+                                            <div><label class="font-semibold block">Já teve complicações em tratamentos anteriores?</label> <input type="text" name="complicacoes_anteriores" class="w-full mt-1 border-gray-300 rounded-md shadow-sm p-2"></div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-base mb-2">Observações Gerais</h4>
+                                        <textarea name="obs" rows="4" class="w-full mt-1 border-gray-300 rounded-md shadow-sm p-2"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Procedimento e Materiais -->
+                            <div id="procedimento" class="tab-content bg-white shadow rounded-xl p-8">
+                                <div>
+                                    <h3 class="text-lg font-bold mb-2">Descrição do Procedimento Clínico</h3>
+                                    <textarea name="procedure_description" rows="6" class="w-full border-gray-300 rounded-md shadow-sm p-2" placeholder="Ex: Realizada profilaxia, seguida de restauração em resina composta no dente 26..."></textarea>
+                                </div>
+                                <div class="mt-6">
+                                    <h3 class="text-lg font-bold mb-2">Materiais Utilizados</h3>
+                                    <div id="materialsUsedContainer" class="space-y-2"></div>
+                                    <button id="addMaterialBtn" type="button" class="no-print mt-2 px-4 py-2 bg-gray-600 text-white text-sm rounded-lg shadow hover:bg-gray-700">
+                                        <i class="fa-solid fa-plus mr-2"></i>Adicionar Material
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- Receituário -->
+                            <div id="receita" class="tab-content">
+                                <div class="bg-white shadow rounded-xl p-8 print-area">
+                                    <h3 class="text-center font-bold text-xl mb-4">RECEITUÁRIO ODONTOLÓGICO</h3>
+                                    <p class="mb-2"><strong>Paciente:</strong> <span class="prescriptionPatientName">Nome do Paciente</span></p>
+                                    <p><strong>Uso Oral:</strong></p>
+                                    <textarea name="prescription_content" rows="10" class="w-full border-gray-300 rounded-md shadow-sm p-4 text-lg font-serif" placeholder="1. Amoxicilina 500mg ........... 1 caixa&#10;   Tomar 1 comprimido de 8 em 8 horas por 7 dias."></textarea>
+                                    <div class="mt-12 text-center">
+                                        <p>_________________________________________</p>
+                                        <p class="font-bold">Dr. Exemplo da Silva - CRO-SP 12345</p>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="window.print()" class="no-print mt-4 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Imprimir Receita</button>
+                            </div>
+                            <!-- Atestado -->
+                            <div id="atestado" class="tab-content">
+                                <div class="bg-white shadow rounded-xl p-8 print-area">
+                                    <h3 class="text-center font-bold text-xl mb-8">ATESTADO ODONTOLÓGICO</h3>
+                                    <p class="text-lg leading-relaxed">Atesto, para os devidos fins, que o(a) Sr(a). <strong class="certificatePatientName font-bold">Nome do Paciente</strong>, esteve sob meus cuidados profissionais no dia de hoje, necessitando afastar-se de suas atividades por <input name="certificate_days" type="number" class="w-16 p-1 border-b-2 text-center" placeholder="3"> dia(s) a partir desta data.</p>
+                                    <p class="mt-4 text-lg">CID-10: <input name="certificate_cid" type="text" class="w-24 p-1 border-b-2" placeholder="K02.1"></p>
+                                    <p class="text-right mt-12 text-lg" id="certificateDate"></p>
+                                    <div class="mt-16 text-center">
+                                        <p>_________________________________________</p>
+                                        <p class="font-bold">Dr. Exemplo da Silva - CRO-SP 12345</p>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="window.print()" class="no-print mt-4 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Imprimir Atestado</button>
+                            </div>
+                        </div>
+                    </form>
+                    <div class="mt-8 flex justify-end no-print">
+                        <button id="saveAllBtn" class="px-8 py-3 bg-green-600 text-white font-bold rounded-lg shadow hover:bg-green-700 text-lg">
+                            <i class="fa-solid fa-save mr-2"></i>Salvar Atendimento
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<datalist id="stockItemsList"></datalist>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        // --- DADOS DE EXEMPLO (OFFLINE) ---
+        const examplePatients = [
+            { id: 1, name: 'Maria Silva', cpf: '111.222.333-44' },
+            { id: 2, name: 'João Costa', cpf: '222.333.444-55'},
+        ];
+        let exampleAppointments = [
+            {
+                id: 101, patientId: 1, date: '2025-08-20',
+                procedure: 'Restauração dente 26',
+                anamnesis: {
+                    'tratamento_medico': 'Não', 'medicamentos_regulares': 'Não', 'alergias': 'Dipirona', 'hemorragia': 'Não',
+                    'doencas_cronicas': 'Não', 'oncologico': 'Não', 'cirurgia_cabeca_pescoco': 'Não', 'anticoagulantes': 'Não',
+                    'fumante_alcool': 'Não', 'gravidez': 'Não', 'problemas_gengivais': 'Sensibilidade leve', 'complicacoes_anteriores': 'Não', 'obs': ''
+                },
+                materials: [{ name: 'Resina Composta Z350', sku: 'RES-Z350-A2', quantity: 1, price: 150.00 }],
+                prescription: '',
+                certificate: {days: 0, cid: ''}
+            },
+            {
+                id: 102, patientId: 1, date: '2025-09-15',
+                procedure: 'Profilaxia e Clareamento',
+                anamnesis: {
+                    'tratamento_medico': 'Não', 'medicamentos_regulares': 'Não', 'alergias': 'Dipirona', 'hemorragia': 'Não',
+                    'doencas_cronicas': 'Não', 'oncologico': 'Não', 'cirurgia_cabeca_pescoco': 'Não', 'anticoagulantes': 'Não',
+                    'fumante_alcool': 'Não', 'gravidez': 'Não', 'problemas_gengivais': 'Sensibilidade leve', 'complicacoes_anteriores': 'Não', 'obs': 'Paciente relatou sensibilidade.'
+                },
+                materials: [{ name: 'Kit Clareamento', sku: 'CLA-KIT-01', quantity: 1, price: 250.00 }, { name: 'Luvas Descartáveis (Caixa)', sku: 'LUV-P-01', quantity: 1, price: 55.00 }],
+                prescription: 'Bochecho com PerioGard por 7 dias.',
+                certificate: {days: 1, cid: 'Z01.2'}
+            }
+        ];
+        const exampleStock = [
+            { id: 1, sku: 'LUV-P-01', name: 'Luvas Descartáveis (Caixa)', quantity: 15, price: 55.00 },
+            { id: 4, sku: 'RES-Z350-A2', name: 'Resina Composta Z350', quantity: 8, price: 150.00 },
+            { id: 7, sku: 'CLA-KIT-01', name: 'Kit Clareamento', quantity: 5, price: 250.00 }
+        ];
+
+        // --- ELEMENTOS DO DOM ---
+        const patientSearch = document.getElementById('patientSearch');
+        const patientList = document.getElementById('patientList');
+        const loadPatientBtn = document.getElementById('loadPatientBtn');
+        const prontuarioContainer = document.getElementById('prontuarioContainer');
+        const patientNameDisplay = document.getElementById('patientNameDisplay');
+        const historyList = document.getElementById('historyList');
+        const detailsView = document.getElementById('detailsView');
+        const newAttendanceView = document.getElementById('newAttendanceView');
+        const newAttendanceBtn = document.getElementById('newAttendanceBtn');
+        const newAttendanceForm = document.getElementById('newAttendanceForm');
+        const saveAllBtn = document.getElementById('saveAllBtn');
+        const tabButtons = document.getElementById('tab-buttons');
+        const addMaterialBtn = document.getElementById('addMaterialBtn');
+        const materialsUsedContainer = document.getElementById('materialsUsedContainer');
+        const stockItemsList = document.getElementById('stockItemsList');
+        const certificateDate = document.getElementById('certificateDate');
+
+        let currentPatient = null;
+
+        // --- FUNÇÕES AUXILIARES ---
+        const showNotification = (message, isError = false) => {
+            const notification = document.createElement('div');
+            notification.className = `fixed bottom-5 right-5 p-4 rounded-lg shadow-lg text-white z-50 ${isError ? 'bg-red-500' : 'bg-green-500'}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        };
+
+        const formatDate = (date) => {
+            return new Date(date + 'T00:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
+        }
+
+        const loadPatient = (patient) => {
+            currentPatient = patient;
+            patientNameDisplay.textContent = currentPatient.name;
+            document.querySelectorAll('.prescriptionPatientName').forEach(el => el.textContent = currentPatient.name);
+            document.querySelectorAll('.certificatePatientName').forEach(el => el.textContent = currentPatient.name);
+            prontuarioContainer.classList.remove('hidden');
+            document.getElementById('patientSelector').classList.add('hidden');
+            detailsView.classList.add('hidden');
+            newAttendanceView.classList.add('hidden');
+            renderHistory(currentPatient.id);
+        };
+
+        const renderHistory = (patientId) => {
+            historyList.innerHTML = '';
+            const patientAppointments = exampleAppointments
+                .filter(a => a.patientId === patientId)
+                .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            if (patientAppointments.length === 0) {
+                historyList.innerHTML = `<p class="text-sm text-gray-500 p-2">Nenhum atendimento anterior.</p>`;
+            } else {
+                patientAppointments.forEach(app => {
+                    const item = document.createElement('div');
+                    item.className = 'history-item p-3 border-r-4 border-transparent cursor-pointer hover:bg-gray-50';
+                    item.dataset.appointmentId = app.id;
+                    item.innerHTML = `<p class="font-bold text-sm">${formatDate(app.date)}</p><p class="text-xs text-gray-600 truncate">${app.procedure}</p>`;
+                    item.addEventListener('click', () => {
+                        document.querySelectorAll('.history-item.active').forEach(i => i.classList.remove('active'));
+                        item.classList.add('active');
+                        showDetails(app.id);
+                    });
+                    historyList.appendChild(item);
+                });
+            }
+        };
+
+        const showDetails = (appointmentId) => {
+            const appointment = exampleAppointments.find(a => a.id === appointmentId);
+            const anamnesisHtml = Object.entries(appointment.anamnesis).map(([key, value]) => {
+                const formattedKey = key.replace(/_/g, ' ').replace(/^\w/, c => c.toUpperCase());
+                return `<div class="break-inside-avoid"><p><strong>${formattedKey}:</strong></p><p class="text-gray-600">${value || 'Não informado'}</p></div>`
+            }).join('');
+
+            detailsView.innerHTML = `
+            <div class="bg-white shadow rounded-xl p-8 space-y-6">
+                <div><h3 class="text-xl font-bold">Atendimento de ${formatDate(appointment.date)}</h3></div>
+                <div class="border-t pt-4"><h4 class="font-bold text-lg mb-2">Procedimento Realizado</h4><p class="text-gray-700">${appointment.procedure.replace(/\n/g, '<br>') || 'Não informado.'}</p></div>
+                <div class="border-t pt-4"><h4 class="font-bold text-lg mb-2">Materiais Utilizados</h4><ul class="list-disc list-inside text-gray-700">${appointment.materials.map(m => `<li>${m.quantity}x ${m.name} (${m.sku}) - R$ ${m.price.toFixed(2)}</li>`).join('') || '<li>Nenhum material listado.</li>'}</ul></div>
+                <div class="border-t pt-4"><h4 class="font-bold text-lg mb-2">Receituário</h4><p class="text-gray-700 font-serif">${appointment.prescription.replace(/\n/g, '<br>') || 'Nenhuma receita emitida.'}</p></div>
+                <div class="border-t pt-4"><h4 class="font-bold text-lg mb-2">Anamnese da Época</h4><div class="text-sm columns-2 gap-x-8">${anamnesisHtml}</div></div>
+            </div>`;
+            detailsView.classList.remove('hidden');
+            newAttendanceView.classList.add('hidden');
+        };
+
+        // --- EVENT LISTENERS ---
+        loadPatientBtn.addEventListener('click', () => {
+            const foundPatient = examplePatients.find(p => p.name === patientSearch.value);
+            if (foundPatient) {
+                loadPatient(foundPatient);
+                showNotification(`Prontuário de ${foundPatient.name} carregado.`);
+            } else {
+                showNotification('Paciente não encontrado.', true);
+                prontuarioContainer.classList.add('hidden');
+            }
+        });
+
+        newAttendanceBtn.addEventListener('click', () => {
+            if (!currentPatient) return;
+            detailsView.classList.add('hidden');
+            newAttendanceView.classList.remove('hidden');
+            newAttendanceForm.reset();
+            materialsUsedContainer.innerHTML = '';
+            document.querySelectorAll('.history-item.active').forEach(i => i.classList.remove('active'));
+
+            // Preencher Anamnese com dados do último atendimento
+            const lastAppointment = exampleAppointments
+                .filter(a => a.patientId === currentPatient.id)
+                .sort((a, b) => new Date(b.date) - new Date(a.date))[0];
+
+            if (lastAppointment) {
+                for (const [key, value] of Object.entries(lastAppointment.anamnesis)) {
+                    const input = newAttendanceForm.querySelector(`[name="${key}"]`);
+                    if (input) {
+                        input.value = value;
+                    }
+                }
+                showNotification('Anamnese preenchida com dados do último atendimento.', false);
+            }
+        });
+
+        tabButtons.addEventListener('click', (e) => {
+            if (e.target.tagName === 'BUTTON') {
+                document.querySelector('.tab-button.active').classList.remove('active');
+                e.target.classList.add('active');
+                document.querySelector('.tab-content.active').classList.remove('active');
+                document.getElementById(e.target.dataset.tab).classList.add('active');
+            }
+        });
+
+        addMaterialBtn.addEventListener('click', () => {
+            const row = document.createElement('div');
+            row.className = 'grid grid-cols-5 gap-4 items-center border-b pb-2';
+            row.innerHTML = `
+            <input type="text" list="stockItemsList" class="col-span-2 w-full border-gray-300 rounded-md p-2 material-name" placeholder="Nome do item...">
+            <input type="text" class="w-full border-gray-300 rounded-md p-2 bg-gray-100 material-sku" placeholder="SKU" readonly>
+            <input type="number" min="1" class="w-full border-gray-300 rounded-md p-2 material-quantity" placeholder="Qtd.">
+            <button type="button" class="remove-material-btn text-red-500 hover:text-red-700"><i class="fa-solid fa-trash"></i></button>`;
+
+            const nameInput = row.querySelector('.material-name');
+            nameInput.addEventListener('input', () => {
+                const selectedStockItem = exampleStock.find(item => item.name === nameInput.value);
+                if(selectedStockItem) {
+                    row.querySelector('.material-sku').value = selectedStockItem.sku;
+                }
+            });
+
+            materialsUsedContainer.appendChild(row);
+            row.querySelector('.remove-material-btn').addEventListener('click', () => row.remove());
+        });
+
+        saveAllBtn.addEventListener('click', () => {
+            if (!currentPatient) return;
+            const formData = new FormData(newAttendanceForm);
+            const anamnesisData = {};
+            const materialsData = [];
+            document.querySelectorAll('#materialsUsedContainer .grid').forEach(row => {
+                const name = row.querySelector('.material-name').value;
+                const stockItem = exampleStock.find(i => i.name === name);
+                materialsData.push({
+                    name: name,
+                    sku: stockItem ? stockItem.sku : 'N/A',
+                    price: stockItem ? stockItem.price : 0,
+                    quantity: row.querySelector('.material-quantity').value,
+                });
+            });
+
+            for(let [key, value] of formData.entries()){
+                if(key.startsWith('certificate_') || key.startsWith('prescription_') || key === 'procedure_description') continue;
+                anamnesisData[key] = value;
+            }
+
+            const newAppointment = {
+                id: Date.now(),
+                patientId: currentPatient.id,
+                date: new Date().toISOString().split('T')[0],
+                procedure: formData.get('procedure_description'),
+                anamnesis: anamnesisData,
+                materials: materialsData,
+                prescription: formData.get('prescription_content'),
+                certificate: { days: formData.get('certificate_days'), cid: formData.get('certificate_cid') },
+            };
+
+            exampleAppointments.push(newAppointment);
+            showNotification('Atendimento salvo com sucesso!');
+            renderHistory(currentPatient.id);
+            newAttendanceView.classList.add('hidden');
+        });
+
+        // --- INICIALIZAÇÃO ---
+        examplePatients.forEach(p => patientList.innerHTML += `<option value="${p.name}">`);
+        exampleStock.forEach(i => stockItemsList.innerHTML += `<option value="${i.name}">`);
+        certificateDate.textContent = `São Paulo, ${formatDate(new Date().toISOString().split('T')[0])}`;
+
+        // Auto-load from Agenda
+        const patientNameToLoad = localStorage.getItem('selectedPatientName');
+        if (patientNameToLoad) {
+            const foundPatient = examplePatients.find(p => p.name === patientNameToLoad);
+            if (foundPatient) {
+                loadPatient(foundPatient);
+                showNotification(`Carregado da agenda: ${foundPatient.name}`);
+
+                // Ação pós-carregamento da agenda
+                const procedureFromAgenda = localStorage.getItem('selectedProcedure');
+                newAttendanceBtn.click(); // Abre a tela de novo atendimento
+                if(procedureFromAgenda){
+                    const procedureTextarea = newAttendanceForm.querySelector('[name="procedure_description"]');
+                    procedureTextarea.value = procedureFromAgenda;
+                }
+            }
+            localStorage.removeItem('selectedPatientName');
+            localStorage.removeItem('selectedAppointmentId');
+            localStorage.removeItem('selectedProcedure');
+        }
+    });
+</script>
+
+</body>
+</html>
+

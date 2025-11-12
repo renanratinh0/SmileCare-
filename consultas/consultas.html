@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agenda do Dia - SmileCare</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex">
+
+<!-- Sidebar -->
+<aside class="w-64 bg-white shadow-md hidden md:block no-print">
+    <div class="p-6 text-center border-b">
+        <h1 class="text-2xl font-bold text-gray-800">Smile<span class="text-blue-600">Care</span></h1>
+    </div>
+    <nav class="p-6 space-y-4">
+        <a href="../painel.html" class="flex items-center gap-2 text-gray-700 hover:text-blue-600"><i class="fa-solid fa-table-columns"></i> Painel</a>
+        <a href="../pacientes/CastradoClientes.html" class="flex items-center gap-2 text-gray-700 hover:text-blue-600"><i class="fa-solid fa-user-plus"></i> Pacientes</a>
+        <a href="../anamnese/anamnese.html" class="flex items-center gap-2 text-gray-700 hover:text-blue-600"><i class="fa-solid fa-file-medical"></i> Prontuário</a>
+        <a href="consultas.html" class="flex items-center gap-2 text-blue-600 font-semibold"><i class="fa-solid fa-calendar-day"></i> Agenda do Dia</a>
+        <a href="../agendamento/Agendamento.html" class="flex items-center gap-2 text-gray-700 hover:text-blue-600"><i class="fa-solid fa-calendar-plus"></i> Novo Agendamento</a>
+        <a href="../modulos/admin/usuarios.html" class="flex items-center gap-2 text-gray-700 hover:text-blue-600"><i class="fa-solid fa-users"></i> Usuários</a>
+        <a href="../Finaceiro/financeiro.html" class="flex items-center gap-2 text-gray-700 hover:text-blue-600"><i class="fa-solid fa-chart-pie"></i> Dashboard Financeiro</a>
+        <a href="../Estoque/estoque.html" class="flex items-center gap-2 text-gray-700 hover:text-blue-600"><i class="fa-solid fa-boxes-stacked"></i> Estoque</a>
+    </nav>
+</aside>
+<!-- Conteúdo principal -->
+<main class="flex-1 p-6">
+    <!-- Header -->
+    <header class="flex justify-between items-center mb-6 no-print">
+        <h2 class="text-2xl font-bold text-gray-800">Agenda do Dia</h2>
+        <button class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600">
+            <i class="fa-solid fa-right-from-bracket"></i> Sair
+        </button>
+    </header>
+
+    <!-- Filtros -->
+    <div class="bg-white shadow rounded-xl p-6 mb-8 no-print">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+            <div>
+                <label for="dateFilter" class="block text-sm font-medium text-gray-700">Data</label>
+                <input type="date" id="dateFilter" class="mt-1 w-full border border-gray-300 rounded-lg p-2">
+            </div>
+            <div>
+                <label for="dentistFilter" class="block text-sm font-medium text-gray-700">Dentista</label>
+                <select id="dentistFilter" class="mt-1 w-full border border-gray-300 rounded-lg p-2">
+                    <option value="all">Todos os Dentistas</option>
+                </select>
+            </div>
+            <button id="applyFilterBtn" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 h-10">Filtrar</button>
+        </div>
+    </div>
+
+    <!-- Container da Agenda -->
+    <div id="agendaContainer" class="space-y-6">
+        <!-- Os agendamentos do dia serão inseridos aqui -->
+    </div>
+</main>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        // --- DADOS DE EXEMPLO (OFFLINE) ---
+        const examplePatients = [
+            { id: 1, name: 'Maria Silva', cpf: '111.222.333-44' },
+            { id: 2, name: 'João Costa', cpf: '222.333.444-55'},
+            { id: 3, name: 'Ana Pereira', cpf: '333.444.555-66'},
+            { id: 4, name: 'Carlos Souza', cpf: '444.555.666-77'}
+        ];
+        const exampleDentists = [
+            { id: 1, name: 'Dr. Roberto Almeida' },
+            { id: 2, name: 'Dra. Carla Neves' },
+        ];
+        let exampleAppointments = [
+            { id: 201, patientId: 1, dentistId: 1, date: '2025-09-17', time: '09:00', procedure: 'Consulta de Rotina', status: 'Confirmado' },
+            { id: 202, patientId: 2, dentistId: 1, date: '2025-09-17', time: '10:00', procedure: 'Restauração', status: 'Confirmado' },
+            { id: 203, patientId: 3, dentistId: 2, date: '2025-09-17', time: '11:00', procedure: 'Profilaxia', status: 'Aguardando' },
+            { id: 204, patientId: 4, dentistId: 1, date: '2025-09-17', time: '14:00', procedure: 'Extração Siso', status: 'Confirmado' },
+            { id: 205, patientId: 1, dentistId: 2, date: '2025-09-18', time: '09:30', procedure: 'Clareamento', status: 'Confirmado' },
+        ];
+
+        // --- ELEMENTOS DO DOM ---
+        const dateFilter = document.getElementById('dateFilter');
+        const dentistFilter = document.getElementById('dentistFilter');
+        const applyFilterBtn = document.getElementById('applyFilterBtn');
+        const agendaContainer = document.getElementById('agendaContainer');
+
+        // --- FUNÇÕES ---
+        const getStatusChip = (status) => {
+            const colors = {
+                'Confirmado': 'bg-green-100 text-green-800',
+                'Aguardando': 'bg-yellow-100 text-yellow-800',
+                'Cancelado': 'bg-red-100 text-red-800'
+            };
+            const colorClass = colors[status] || 'bg-gray-100 text-gray-800';
+            return `<span class="px-2 py-1 text-xs font-medium rounded-full ${colorClass}">${status}</span>`;
+        }
+
+        const renderAgenda = () => {
+            const selectedDate = dateFilter.value;
+            const selectedDentistId = dentistFilter.value;
+
+            agendaContainer.innerHTML = ''; // Limpa a agenda
+
+            const filteredAppointments = exampleAppointments.filter(app => {
+                const isSameDate = app.date === selectedDate;
+                const isSameDentist = selectedDentistId === 'all' || app.dentistId == selectedDentistId;
+                return isSameDate && isSameDentist;
+            });
+
+            if (filteredAppointments.length === 0) {
+                agendaContainer.innerHTML = `
+                <div class="bg-white shadow rounded-xl p-8 text-center">
+                    <i class="fa-solid fa-calendar-xmark text-4xl text-gray-400 mb-4"></i>
+                    <h3 class="text-xl font-bold text-gray-700">Nenhuma consulta encontrada</h3>
+                    <p class="text-gray-500">Não há agendamentos para a data e o dentista selecionados.</p>
+                </div>
+            `;
+                return;
+            }
+
+            filteredAppointments.sort((a, b) => a.time.localeCompare(b.time));
+
+            filteredAppointments.forEach(app => {
+                const patient = examplePatients.find(p => p.id === app.patientId);
+                const dentist = exampleDentists.find(d => d.id === app.dentistId);
+
+                const card = document.createElement('div');
+                card.className = 'bg-white shadow rounded-xl p-5 flex flex-col md:flex-row items-start md:items-center gap-4';
+                card.innerHTML = `
+                <div class="flex items-center gap-4 w-full md:w-1/4">
+                    <div class="text-center">
+                        <p class="text-2xl font-bold text-blue-600">${app.time}</p>
+                        <p class="text-xs text-gray-500">Consulta #${app.id}</p>
+                    </div>
+                    <div class="border-l pl-4">
+                        <p class="font-bold text-lg">${patient.name}</p>
+                        <p class="text-sm text-gray-600">${dentist.name}</p>
+                    </div>
+                </div>
+                <div class="flex-1">
+                    <p class="font-semibold">Procedimento:</p>
+                    <p class="text-gray-700">${app.procedure}</p>
+                </div>
+                <div class="flex items-center gap-4 w-full md:w-auto mt-4 md:mt-0">
+                    <div>
+                        ${getStatusChip(app.status)}
+                    </div>
+                    <button class="open-prontuario-btn w-full md:w-auto px-4 py-2 bg-blue-500 text-white font-semibold rounded-lg hover:bg-blue-600 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-file-waveform"></i>
+                        <span>Abrir Prontuário</span>
+                    </button>
+                </div>
+            `;
+
+                // Adiciona evento ao botão para abrir o prontuário
+                card.querySelector('.open-prontuario-btn').addEventListener('click', () => {
+                    // Salva os dados no localStorage para a outra página pegar
+                    localStorage.setItem('selectedPatientName', patient.name);
+                    localStorage.setItem('selectedAppointmentId', app.id);
+                    localStorage.setItem('selectedProcedure', app.procedure); // <-- CORREÇÃO APLICADA AQUI
+                    // Redireciona para a tela de anamnese
+                    window.location.href = `../anamnese/anamnese.html`;
+                });
+
+                agendaContainer.appendChild(card);
+            });
+        };
+
+        // --- INICIALIZAÇÃO ---
+        // Define a data de hoje (nos dados de exemplo) como padrão no filtro
+        dateFilter.value = new Date('2025-09-17T12:00:00Z').toISOString().split('T')[0];
+
+        exampleDentists.forEach(dentist => {
+            const option = document.createElement('option');
+            option.value = dentist.id;
+            option.textContent = dentist.name;
+            dentistFilter.appendChild(option);
+        });
+
+        renderAgenda(); // Renderiza a agenda com os valores iniciais
+
+        applyFilterBtn.addEventListener('click', renderAgenda);
+
+    });
+</script>
+
+</body>
+</html>
+
